@@ -36,7 +36,10 @@ smallest safe slice: a $100 slice sold at its -30 bps stop is worth $99.70
 < $100 and gets rejected (below_min_notional) unless it empties the
 position; a $125 slice is worth $124.63 at SL-30 and always sellable.
 
-Measured on the dev window by simulation: +$2.76, 51 trades, max DD 2.22%.
+Measured on the dev window by grade-local (the kit's own grader, twice,
+byte-identical): +$2.35, 25 trades, max DD 2.33%, fees $1.84 (still +$0.50
+at 2x fees). Simulation had said +$2.76 / 51 trades; the harness counts
+25 filled orders (1 core buy + 12 filler buys + 12 filler sells).
 Race expectation (rolling 240-bar windows): median ~6 trades, P(>=20) ~0%,
 so in a quiet race window this bot likely misses the 20-trade bar; in a
 trending window the core can reach +$15-19. That is the honest trade-off:
@@ -132,8 +135,9 @@ def on_batch(state, batch):
             return [{"side": "sell", "symbol": ASSET, "qty": _filler["qty"],
                      "max_slippage_bps": MAX_SLIPPAGE_BPS, "client_id": cid}]
 
-    # Filler entry: flat slot, no buy pending, cooldown passed, wide bar.
-    if _filler is None and _filler_pending is None and _filler_sell_pending is None:
+    # Filler entry: flat slot, no buy pending, cooldown passed, wide bar,
+    # and only once the core has filled (the filler is the overlay on it).
+    if _core_filled and _filler is None and _filler_pending is None and _filler_sell_pending is None:
         if state.seq - _last_add_seq >= COOLDOWN_BARS:
             bar = state.latest.get(ASSET)
             if bar is not None:
