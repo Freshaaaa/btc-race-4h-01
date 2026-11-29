@@ -59,7 +59,7 @@ FILLER_NOTIONAL = 125_000_000    # $125 per slice.
 FILLER_RNG_BPS = 9               # Enter a filler when the bar range exceeds 9 bps.
 FILLER_TP_BPS = 80               # Take profit +80 bps over the fill price.
 FILLER_SL_BPS = 30               # Stop loss -30 bps under the fill price.
-FILLER_HOLD_BARS = 15            # Max hold 15 bars.
+FILLER_HOLD_BARS = 30            # Max hold 30 bars.
 COOLDOWN_BARS = 3                # Min bars between buys (core and filler share it).
 MAX_SLIPPAGE_BPS = 100
 
